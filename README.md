@@ -12,7 +12,13 @@ standalone BMS. Bare-metal C, no HAL, ~29 KB.
 **Related pack:** Jinyun Reypu RPH0002 (OKAI ES400B / ES600), same manufacturer — this firmware is
 **not tested** on it.
 
-> **Version 1.0.0-rc1 (2026-12-25).** The BMS logic ran on the author's pack in the debug build (measurements, charging, end of
+> **Published firmware (2026-12-28): `bms_custom_lite` 1.1.0-rc1**, a limited variant: discharging, charging, balancing, protection, display, sleep.
+> It has not run on a board yet. Usage and error codes are on the [web flasher page](https://adamszumut.github.io/rp-13s-35a-007-custom-fw/#docs).
+> **The file must match the `Device ID`:** `0x448` → [bms_custom_lite.hex](docs/fw/bms_custom_lite.hex), `0x435` →
+> [bms_custom_lite_l431.hex](docs/fw/bms_custom_lite_l431.hex). The wrong one does not run.
+> The source and the other documents here describe the earlier full version, 1.0.0-rc1, which is for `0x448` only.
+
+> **Source version 1.0.0-rc1 (2026-12-25).** The BMS logic ran on the author's pack in the debug build (measurements, charging, end of
 > charge, over-temperature cut-off). This exact build and automatic sleep have not run on a board yet: [STATUS.md](STATUS.md).
 
 > ⚠️ Flashing **permanently erases the factory firmware**. You are working with a high-voltage
@@ -46,7 +52,7 @@ kept), verifies and restarts. A separate, confirmation-protected step erases the
 
 | Path | Status |
 |---|---|
-| Update, STM32L43x (0x435) | **verified** on the pack's board (2026-12-23) |
+| Update, STM32L43x (0x435) | an earlier version of the page worked on a board (2026-12-23); the current one is **not yet** tested |
 | Update, STM32F07x (0x448) | implemented, **not yet** tested on a board |
 | Factory FW erase (RDP 1 → 0), both MCUs | implemented, **not yet** tested on a board — for the first flash the command-line way below is the proven one for now |
 
@@ -54,7 +60,7 @@ Windows: the browser sees the ST-Link only with a WinUSB driver. ST's own driver
 STM32CubeProgrammer) is one; for a clone ST-Link switch it with Zadig if needed.
 
 **MCU variants.** The package is always marked **STM32L431CCT6**, but two chips showed up over SWD: **STM32F07x**
-(`Device ID : 0x448`, Cortex-M0) and **STM32L43x** (`0x435`, Cortex-M4). The firmware is built for the F072. Details:
+(`Device ID : 0x448`, Cortex-M0) and **STM32L43x** (`0x435`, Cortex-M4). The source here is built for the F072 only. Details:
 [STATUS.md](STATUS.md) §3.
 
 **Command line:**
@@ -74,7 +80,7 @@ STM32CubeProgrammer) is one; for a clone ST-Link switch it with Zadig if needed.
 Check before connecting: with the pack awake, J2/1 to J2/2 measures **~3.3 V**. On a board installed
 in the pack, never connect the ST-Link's 3.3 V or 5 V output to J2.
 
-1. Download `bms_custom.hex` from [Releases](../../releases) (or build with `make`) and install
+1. Download both files linked at the top of this page (step 4 tells which one you need) and install
    STM32CubeProgrammer (`STM32_Programmer_CLI`).
 2. With a live pack, only one USB device on the PC at a time: unplug the USB–UART adapter.
 3. Wake the pack (touch the display) and connect GND, NRST, SWCLK, SWDIO.
@@ -88,7 +94,7 @@ in the pack, never connect the ST-Link's 3.3 V or 5 V output to J2.
    ```
 6. Write and verify:
    ```
-   STM32_Programmer_CLI -c port=SWD mode=UR -w bms_custom.hex -v -rst
+   STM32_Programmer_CLI -c port=SWD mode=UR -w <file>.hex -v -rst
    ```
 7. Unplug the ST-Link and remove the wires.
 
@@ -108,7 +114,13 @@ roller-akku BMS-panelhez (STM32F072-re fordítva + TI bq76940; az MCU-változato
 CAN-kézfogása nélkül nem engedi a kisütést; ez a FW lecseréli, és önálló, teljes értékű BMS-ként
 kezeli az akkut. Bare-metal C, HAL nélkül, ~29 KB.
 
-> **1.0.0-rc1 verzió (2026-12-25).** A BMS-logika a debug változatban a szerző pakkján futott (mérések, töltés, töltésvég,
+> **Közzétett firmware (2026-12-28): `bms_custom_lite` 1.1.0-rc1**, korlátozott változat: kisütés, töltés, balanszolás, védelem, kijelző, alvás.
+> Panelen még nem futott. Használat és hibakódok a [webes felíró oldalán](https://adamszumut.github.io/rp-13s-35a-007-custom-fw/#docs).
+> **A fájl a `Device ID`-hez illő legyen:** `0x448` → [bms_custom_lite.hex](docs/fw/bms_custom_lite.hex), `0x435` →
+> [bms_custom_lite_l431.hex](docs/fw/bms_custom_lite_l431.hex). A rossz fájl nem indul el.
+> A forráskód és a többi dokumentum itt a korábbi teljes változatot, az 1.0.0-rc1-et írja le, amely csak `0x448`-ra való.
+
+> **A forráskód verziója: 1.0.0-rc1 (2026-12-25).** A BMS-logika a debug változatban a szerző pakkján futott (mérések, töltés, töltésvég,
 > túlmelegedés-tiltás). Pontosan ez a build és az automatikus alvás panelen még nem futott: [STATUS.md](STATUS.md).
 
 > ⚠️ **Figyelem:** a felírás véglegesen törli a gyári firmware-t. Nagyfeszültségű lítium-akkuval
@@ -153,7 +165,7 @@ védett lépés törli a gyári FW-t (olvasásvédelem feloldása).
 
 | Ág | Állapot |
 |---|---|
-| Frissítés, STM32L43x (0x435) | **igazolva** a pakk paneljén (2026-12-23) |
+| Frissítés, STM32L43x (0x435) | az oldal korábbi változata panelen működött (2026-12-23), a mostani **még nincs** kipróbálva |
 | Frissítés, STM32F07x (0x448) | megírva, panelon **még nem** próbálva |
 | Gyári FW törlése (RDP 1 → 0), mindkét MCU | megírva, panelon **még nem** próbálva — az első felíráshoz egyelőre a lenti parancssoros út a biztos |
 
@@ -162,7 +174,7 @@ STM32CubeProgrammer része) ilyen; klón ST-Linknél ha kell, Zadiggal állítha
 
 #### MCU-változatok
 A tokon mindig **STM32L431CCT6** felirat van, de SWD-n kétféle chip jelentkezett: **STM32F07x** (`Device ID : 0x448`, Cortex-M0)
-és **STM32L43x** (`0x435`, Cortex-M4). A firmware F072-re van fordítva. Részletek: [STATUS.md](STATUS.md) §3.
+és **STM32L43x** (`0x435`, Cortex-M4). Az itteni forrás csak F072-re fordul. Részletek: [STATUS.md](STATUS.md) §3.
 
 #### J2 — SWD-csatlakozó (5 lyuk az MCU mellett)
 ![J2 és J1 a nyákon](docs/img/j2_j1_swd_i2c.jpg)
@@ -179,7 +191,7 @@ Ellenőrzés bekötés előtt: ébren lévő akkunál a J2/1 és a J2/2 között
 Akkura szerelt panelen az ST-Link 3,3 V-os és 5 V-os kimenetét ne kösd rá a J2-re.
 
 #### Lépések
-1. Töltsd le a `bms_custom.hex`-et a [Releases](../../releases) oldalról (vagy fordítsd: `make`),
+1. Töltsd le a magyar rész elején linkelt két fájlt (a 4. lépés mutatja meg, melyik kell),
    és telepítsd az STM32CubeProgrammert (`STM32_Programmer_CLI`).
 2. Élő akku mellett egyszerre csak egy USB-eszköz legyen a PC-n: húzd ki az USB–UART adaptert.
 3. Ébreszd fel az akkut (érintsd meg a kijelzőt), és kösd be a GND, NRST, SWCLK, SWDIO vezetéket.
@@ -193,7 +205,7 @@ Akkura szerelt panelen az ST-Link 3,3 V-os és 5 V-os kimenetét ne kösd rá a 
    ```
 6. Felírás és ellenőrzés:
    ```
-   STM32_Programmer_CLI -c port=SWD mode=UR -w bms_custom.hex -v -rst
+   STM32_Programmer_CLI -c port=SWD mode=UR -w <file>.hex -v -rst
    ```
 7. Húzd ki az ST-Linket, és vedd le a vezetékeket.
 

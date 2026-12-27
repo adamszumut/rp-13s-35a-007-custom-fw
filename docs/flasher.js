@@ -134,7 +134,7 @@ const L4 = {
     KEYR: 0x40022008, OPTKEYR: 0x4002200c, SR: 0x40022010, CR: 0x40022014, OPTR: 0x40022020,
     CR_PG: 1 << 0, CR_PER: 1 << 1, CR_STRT: 1 << 16, CR_OPTSTRT: 1 << 17, CR_OBL_LAUNCH: 1 << 27,
     CR_OPTLOCK: 1 << 30, CR_LOCK: 1 << 31,
-    SR_BSY: 1 << 16, SR_ERR: 0x000003fa, SR_CLR: 0x0000c3fb,   // OPTVERR/RDERR may be set from reset: not counted as errors
+    SR_BSY: 1 << 16, SR_PEMPTY: 1 << 17, SR_ERR: 0x000003fa, SR_CLR: 0x0000c3fb,   // OPTVERR/RDERR may be set from reset: not counted as errors
     stub: STUB_L4,
     async debugKeepAlive(st) {
         await st.set_debugreg32(0xe0042004, 0x6);   // DBGMCU_CR: DBG_STOP | DBG_STANDBY
@@ -454,9 +454,30 @@ export class Flasher {
         this.log('Verified OK', 'ok');
     }
 
+    // Our images carry the stack top of the chip they were built for: refuse the wrong one before anything is erased.
+    checkImage(start, data) {
+        const sp = data.length >= 4 && start === FLASH_START ? (data[0] | data[1] << 8 | data[2] << 16 | data[3] << 24) >>> 0 : 0;
+        const wrong = this.fam === F0 ? sp > 0x20004000 : sp === 0x20004000;
+        if (wrong) throw new Error(`This file was built for the other chip, it would not run on ${this.fam.name}. Nothing was erased.`);
+    }
+
     // Leave debug and start the new firmware.
     async resetRun() {
         await this.st.set_debugreg32(DEMCR, 0);
+        if (this.fam === L4 && ((await this.st.get_debugreg32(L4.SR)) & L4.SR_PEMPTY)) {
+            // After a mass erase the chip still believes its flash is empty and would start the ST bootloader.
+            // Reloading the option bytes (unchanged) clears that and resets the MCU.
+            this.log('Reloading option bytes so the MCU boots from flash…');
+            await this.st.set_debugreg32(L4.KEYR, KEY1);
+            await this.st.set_debugreg32(L4.KEYR, KEY2);
+            await this.st.set_debugreg32(L4.OPTKEYR, 0x08192a3b);
+            await this.st.set_debugreg32(L4.OPTKEYR, 0x4c5d6e7f);
+            try { await this.st.set_debugreg32(L4.CR, L4.CR_OBL_LAUNCH); } catch (e) { /* reset */ }
+            await sleep(100);
+            try {
+                if ((await this.st.get_debugreg32(L4.SR)) & L4.SR_PEMPTY) this.log('The MCU still starts its bootloader: a power cycle is needed.', 'warn');
+            } catch (e) { /* resetting */ }
+        }
         await this.st.set_debugreg32(DHCSR, DHCSR_KEY);       // debug disable
         try { await this.st.set_debugreg32(AIRCR, 0x05fa0004); } catch (e) { /* ignore */ }
         await sleep(50);

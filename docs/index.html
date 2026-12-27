@@ -38,6 +38,9 @@
   #log { font: 12.5px/1.45 ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; height: 220px; overflow: auto; white-space: pre-wrap; }
   #log .ok { color: var(--ok); } #log .warn { color: var(--warn); } #log .err { color: var(--err); }
   progress { width: 100%; height: 14px; }
+  h3 { font-size: 15px; margin: 16px 0 6px; }
+  .scroll { overflow-x: auto; }
+  ul { padding-left: 20px; margin: 6px 0; }
   .hidden { display: none; }
   code { background: var(--bg); padding: 1px 4px; border-radius: 4px; }
   img { max-width: 100%; border-radius: 6px; border: 1px solid var(--line); }
@@ -97,9 +100,6 @@
   </div>
   <div class="warnbox" data-t="fwnote"></div>
   <div class="row">
-    <label><input type="radio" name="src" value="previous"> <span data-t="previous"></span> <span id="previous-info" class="note"></span></label>
-  </div>
-  <div class="row">
     <label><input type="radio" name="src" value="file"> <span data-t="ownfile"></span></label>
     <input type="file" id="file" accept=".hex">
   </div>
@@ -116,6 +116,117 @@
   <p class="note" data-t="after"></p>
 </section>
 
+<section id="docs">
+  <div class="l-hu hidden" lang="hu">
+    <h2>Használat és hibakódok</h2>
+    <p class="note">bms_custom_lite, korlátozott változat. 13S3P Samsung INR21700-50E (15 Ah) pakkra beállítva. A határértékek nem állíthatók, más cellákhoz vagy más elrendezéshez ne használd.</p>
+    <h3>Mit csinál</h3>
+    <ul>
+      <li><b>Kisütés és töltés:</b> a roller vagy CAN-kapcsolat nélkül is engedélyezve, amíg a védelem engedi. A kimenet mindig él, ezért nagy kondenzátorú fogyasztó rádugásakor szikrázhat.</li>
+      <li><b>Balanszolás:</b> 1,5 A alatti töltésnél, a töltés végén és nyugalomban, alvás közben is. Az áram cellánként legfeljebb kb. 5 mA, nagy eltérést nem tud kiegyenlíteni.</li>
+      <li><b>Alvás:</b> 30 s tétlenség után. A kimenet közben is él. Érintésre, töltőre vagy terhelésre ébred.</li>
+      <li><b>Napló:</b> az eseményeket (töltés, merítés, hibák, cellafeszültségek) a panel saját memóriájába írja. A konzolról nem olvasható ki. A gyári naplót idővel felülírja.</li>
+    </ul>
+    <h3>Kijelző és érintés</h3>
+    <table>
+      <tr><th>Művelet</th><th>Eredmény</th></tr>
+      <tr><td>Érintés sötét kijelzőnél</td><td>töltöttség (%), 10 s után kikapcsol</td></tr>
+      <tr><td>Rövid érintés</td><td>lapoz: % → V → °C</td></tr>
+      <tr><td>Hosszú érintés (1,5 s)</td><td>hibakód-menü be és ki. <code>E 0</code>: nincs hiba. Rövid érintés: következő hiba</td></tr>
+      <tr><td>3 gyors érintés a hibamenüben</td><td>hibák nyugtázása</td></tr>
+      <tr><td>Töltés közben</td><td>folyamatosan a töltöttség, villogó % jellel</td></tr>
+    </table>
+    <p><b>LED merítéskor:</b> 75 % felett zöld, 40 % felett kék, 10 % felett piros, alatta villogó piros. Kék villanás 5 másodpercenként: balanszolás. Három gyors piros villanás, majd szünet: túláram.</p>
+    <h3>Hibakódok</h3>
+    <div class="scroll"><table>
+      <tr><th>Kód</th><th>Jelentés</th><th>Hatás</th><th>Megszűnik</th></tr>
+      <tr><td>E1</td><td>lemerült cella (3,15 V terhelve; 2,90 V a mérőchip határa)</td><td>nincs kisütés</td><td>töltés kezdetén</td></tr>
+      <tr><td>E2</td><td>túltöltött cella (4,225 V; 4,25 V a mérőchip határa)</td><td>nincs töltés</td><td>100 mV-tal a határ alatt</td></tr>
+      <tr><td>E3</td><td>túláram kisütéskor (35 A, 0,3 s)</td><td>nincs kisütés</td><td>60 s után újrapróbál, nyugtázva 10 s</td></tr>
+      <tr><td>E4</td><td>zárlat (70 A)</td><td>nincs kisütés</td><td>60 s után újrapróbál, nyugtázva 10 s</td></tr>
+      <tr><td>E5</td><td>túl meleg</td><td>45 °C felett nincs töltés, 60 °C felett kisütés sem</td><td>5 °C-kal a határ alatt</td></tr>
+      <tr><td>E6</td><td>túl nagy töltőáram (8 A)</td><td>nincs töltés</td><td>30 s után</td></tr>
+      <tr><td>E7</td><td>a mérőchip nem válaszol vagy hibát jelez</td><td>mindkettő tiltva</td><td>magától, ha helyreáll</td></tr>
+      <tr><td>E8</td><td>lemerült (3 %)</td><td>nincs kisütés</td><td>töltés kezdetén</td></tr>
+      <tr><td>E9</td><td>pakkfeszültség 39,0 V alatt vagy 54,8 V felett</td><td>figyelmeztetés</td><td>a tartományon belül</td></tr>
+      <tr><td>E10</td><td>nagy eltérés a cellák között (100 mV)</td><td>figyelmeztetés</td><td>70 mV alatt</td></tr>
+      <tr><td>E11</td><td>önkisülő cella</td><td>figyelmeztetés</td><td>jó mérések után</td></tr>
+      <tr><td>E12</td><td>gyenge, nagy belső ellenállású cella</td><td>figyelmeztetés</td><td>jó mérések után</td></tr>
+      <tr><td>E13</td><td>a firmware hiba miatt újraindult</td><td>figyelmeztetés</td><td>a következő töltéskor</td></tr>
+      <tr><td>E14</td><td>túl hideg</td><td>0 °C alatt nincs töltés, −20 °C alatt kisütés sem</td><td>5 °C-kal a határ felett</td></tr>
+      <tr><td>E15</td><td>hihetetlen cellafeszültség, például szakadt mérővezeték</td><td>mindkettő tiltva</td><td>jó értékeknél</td></tr>
+      <tr><td>E17</td><td>a panel másodlagos cellavédelme tilt</td><td>csak jelzés</td><td>ha elenged</td></tr>
+      <tr><td>E18</td><td>gyors melegedés töltéskor (10 perc alatt 5 °C)</td><td>nincs töltés</td><td>csak nyugtázásra</td></tr>
+      <tr><td>E19</td><td>túl meleg panel (80 °C)</td><td>mindkettő tiltva</td><td>65 °C alatt</td></tr>
+      <tr><td>E20</td><td>valószínűleg kiolvadt a biztosíték</td><td>csak jelzés</td><td>ha a feszültség visszatér</td></tr>
+    </table></div>
+    <p>A 4,20 V-os cellánál leálló töltés nem hiba, hanem a tele állapot.</p>
+    <h3>Soros konzol (nem kötelező)</h3>
+    <p>3,3 V-os USB–UART adapter, 115200 baud, 8N1. Az MCU PA9 lába (30) az adapter RX-ére, a PA10 (31) a TX-ére, plusz a GND. Élő akkunál az ST-Link ilyenkor legyen kihúzva. Rákötött adapterrel a BMS nem alszik el.</p>
+    <table>
+      <tr><td><code>h</code></td><td>súgó és verzió</td></tr>
+      <tr><td><code>s</code></td><td>részletes állapot: cellák, hőmérsékletek, hibák</td></tr>
+      <tr><td><code>p</code></td><td>beállítások kiírása (nem módosíthatók)</td></tr>
+      <tr><td><code>c</code></td><td>másodpercenkénti állapotsor ki / be</td></tr>
+      <tr><td><code>q</code></td><td>hibák nyugtázása</td></tr>
+    </table>
+  </div>
+  <div class="l-en" lang="en">
+    <h2>Usage and error codes</h2>
+    <p class="note">bms_custom_lite, limited variant. Set up for a 13S3P Samsung INR21700-50E (15 Ah) pack. The limits cannot be changed; do not use it with other cells or another configuration.</p>
+    <h3>What it does</h3>
+    <ul>
+      <li><b>Discharging and charging:</b> enabled without the scooter or a CAN link, as long as the protection allows it. The output is always live, so plugging in a load with large capacitors may spark.</li>
+      <li><b>Balancing:</b> while charging below 1.5 A, at the end of charge and at rest, also while asleep. The current is at most about 5 mA per cell, so it cannot correct a large imbalance.</li>
+      <li><b>Sleep:</b> after 30 s of inactivity. The output stays live. A touch, the charger or a load wakes it.</li>
+      <li><b>Log:</b> events (charging, discharging, faults, cell voltages) are written to the board's own memory. They cannot be read from the console. The factory log is overwritten over time.</li>
+    </ul>
+    <h3>Display and touch</h3>
+    <table>
+      <tr><th>Action</th><th>Result</th></tr>
+      <tr><td>Touch while dark</td><td>state of charge (%), off after 10 s</td></tr>
+      <tr><td>Short touch</td><td>next page: % → V → °C</td></tr>
+      <tr><td>Long touch (1.5 s)</td><td>error-code menu on and off. <code>E 0</code>: no fault. Short touch: next fault</td></tr>
+      <tr><td>3 quick touches in the error menu</td><td>acknowledge faults</td></tr>
+      <tr><td>While charging</td><td>state of charge stays on, with a blinking % sign</td></tr>
+    </table>
+    <p><b>LED while discharging:</b> green above 75 %, blue above 40 %, red above 10 %, blinking red below. A blue flash every 5 seconds: balancing. Three quick red flashes and a pause: overcurrent.</p>
+    <h3>Error codes</h3>
+    <div class="scroll"><table>
+      <tr><th>Code</th><th>Meaning</th><th>Effect</th><th>Clears</th></tr>
+      <tr><td>E1</td><td>empty cell (3.15 V under load; 2.90 V limit of the measuring chip)</td><td>no discharge</td><td>when charging starts</td></tr>
+      <tr><td>E2</td><td>overcharged cell (4.225 V; 4.25 V limit of the measuring chip)</td><td>no charge</td><td>100 mV below the limit</td></tr>
+      <tr><td>E3</td><td>discharge overcurrent (35 A, 0.3 s)</td><td>no discharge</td><td>retries after 60 s, 10 s if acknowledged</td></tr>
+      <tr><td>E4</td><td>short circuit (70 A)</td><td>no discharge</td><td>retries after 60 s, 10 s if acknowledged</td></tr>
+      <tr><td>E5</td><td>too hot</td><td>no charge above 45 °C, no discharge either above 60 °C</td><td>5 °C below the limit</td></tr>
+      <tr><td>E6</td><td>charge current too high (8 A)</td><td>no charge</td><td>after 30 s</td></tr>
+      <tr><td>E7</td><td>the measuring chip does not answer or reports a fault</td><td>both blocked</td><td>by itself when it recovers</td></tr>
+      <tr><td>E8</td><td>empty (3 %)</td><td>no discharge</td><td>when charging starts</td></tr>
+      <tr><td>E9</td><td>pack voltage below 39.0 V or above 54.8 V</td><td>warning</td><td>back in range</td></tr>
+      <tr><td>E10</td><td>large difference between cells (100 mV)</td><td>warning</td><td>below 70 mV</td></tr>
+      <tr><td>E11</td><td>self-discharging cell</td><td>warning</td><td>after good measurements</td></tr>
+      <tr><td>E12</td><td>weak cell with high internal resistance</td><td>warning</td><td>after good measurements</td></tr>
+      <tr><td>E13</td><td>the firmware restarted after a fault</td><td>warning</td><td>at the next charge</td></tr>
+      <tr><td>E14</td><td>too cold</td><td>no charge below 0 °C, no discharge either below −20 °C</td><td>5 °C above the limit</td></tr>
+      <tr><td>E15</td><td>implausible cell voltage, e.g. a broken sense wire</td><td>both blocked</td><td>when readings are good</td></tr>
+      <tr><td>E17</td><td>the board's secondary cell protection is active</td><td>indication only</td><td>when it releases</td></tr>
+      <tr><td>E18</td><td>fast heating while charging (5 °C in 10 minutes)</td><td>no charge</td><td>only when acknowledged</td></tr>
+      <tr><td>E19</td><td>board too hot (80 °C)</td><td>both blocked</td><td>below 65 °C</td></tr>
+      <tr><td>E20</td><td>the fuse has probably blown</td><td>indication only</td><td>when the voltage returns</td></tr>
+    </table></div>
+    <p>Charging that stops when a cell reaches 4.20 V is not a fault: the pack is full.</p>
+    <h3>Serial console (optional)</h3>
+    <p>3.3 V USB–UART adapter, 115200 baud, 8N1. MCU pin PA9 (30) to the adapter's RX, PA10 (31) to its TX, plus GND. With a live pack, unplug the ST-Link first. The BMS never sleeps with an adapter connected.</p>
+    <table>
+      <tr><td><code>h</code></td><td>help and version</td></tr>
+      <tr><td><code>s</code></td><td>detailed status: cells, temperatures, faults</td></tr>
+      <tr><td><code>p</code></td><td>print the settings (they cannot be changed)</td></tr>
+      <tr><td><code>c</code></td><td>status line every second off / on</td></tr>
+      <tr><td><code>q</code></td><td>acknowledge faults</td></tr>
+    </table>
+  </div>
+</section>
+
 <section id="support" class="hidden">
   <h2 data-t="supporttitle"></h2>
   <p data-t="supportbody"></p>
@@ -127,17 +238,17 @@
     <h2>About the RP-13S-35A-007 BMS and this firmware</h2>
     <p>The <b>RP-13S-35A-007 V1.1</b> (also written RP13S35A007 or RP-13S-35A) is a 13S, 48 V battery management board made by Jinyun Reypu (JINYUN REYPU ELECTRONIC) and used in e-scooter battery packs. It has a TI bq76940 analog front-end and an MCU marked STM32L431CCT6.</p>
     <p><b>Typical symptom:</b> the pack is healthy, but there is no output outside the scooter. The factory firmware enables discharging only after a CAN handshake with the scooter or an external module.</p>
-    <p>This <b>custom firmware</b> (bms_custom) replaces the factory firmware and runs the board as a standalone BMS without CAN: charge and discharge control, cell, current and temperature protection, balancing while charging and at rest, state of charge, display, event log and a UART console. The default settings are for a 13S3P Samsung INR21700-50E pack; other packs need different settings.</p>
+    <p>This <b>custom firmware</b> (bms_custom_lite) replaces the factory firmware and runs the board as a standalone BMS without CAN: charge and discharge control, cell, current and temperature protection, balancing while charging and at rest, state of charge, display and error codes. It is set up for a 13S3P Samsung INR21700-50E pack.</p>
     <p><b>Related pack:</b> the Jinyun Reypu RPH0002 (OKAI ES400B / ES600 scooters) comes from the same manufacturer. This firmware has <b>not been tested</b> on it.</p>
-    <p>Free for noncommercial use. <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw">Source code</a> · <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw/blob/main/FLASHING.md">Flashing guide and pinouts</a> · <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw/blob/main/DOCUMENTATION.md">Documentation and error codes</a> · <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw/releases">Releases</a></p>
+    <p>Free for noncommercial use. <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw">GitHub</a> (the source there is the earlier 1.0.0-rc1 version) · <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw/blob/main/LICENSE.md">License</a></p>
   </div>
   <div class="l-hu hidden" lang="hu">
     <h2>Az RP-13S-35A-007 BMS-ről és a firmware-ről</h2>
     <p>Az <b>RP-13S-35A-007 V1.1</b> (RP13S35A007 vagy RP-13S-35A alakban is írják) a Jinyun Reypu 13S-es, 48 V-os akkumulátor-felügyelő panelje, elektromos rollerek akkujában használják. TI bq76940 mérőchip és STM32L431CCT6 feliratú MCU van rajta.</p>
     <p><b>Jellemző hibajelenség:</b> az akku ép, de a rolleren kívül nem ad ki feszültséget. A gyári firmware csak a rollerrel vagy egy külső modullal folytatott CAN-kézfogás után engedi a kisütést.</p>
-    <p>Ez az <b>egyedi (custom) firmware</b> (bms_custom) lecseréli a gyári firmware-t, és CAN nélkül, önálló BMS-ként működteti a panelt: töltés- és kisütésvezérlés, cella-, áram- és hőmérsékletvédelem, balanszolás töltés közben és nyugalomban, töltöttségmérés, kijelző, napló és UART-konzol. Az alapbeállítás 13S3P Samsung INR21700-50E pakkhoz való, más pakkhoz át kell állítani.</p>
+    <p>Ez az <b>egyedi (custom) firmware</b> (bms_custom_lite) lecseréli a gyári firmware-t, és CAN nélkül, önálló BMS-ként működteti a panelt: töltés- és kisütésvezérlés, cella-, áram- és hőmérsékletvédelem, balanszolás töltés közben és nyugalomban, töltöttségmérés, kijelző és hibakódok. 13S3P Samsung INR21700-50E pakkhoz van beállítva.</p>
     <p><b>Rokon akku:</b> a Jinyun Reypu RPH0002 (OKAI ES400B / ES600 roller) ugyanattól a gyártótól származik. Ez a firmware azon <b>nincs kipróbálva</b>.</p>
-    <p>Nem kereskedelmi célra ingyenes. <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw">Forráskód</a> · <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw/blob/main/FLASHELES.md">Felírás és lábkiosztás</a> · <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw/blob/main/DOKUMENTACIO.md">Dokumentáció és hibakódok</a> · <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw/releases">Kiadások</a></p>
+    <p>Nem kereskedelmi célra ingyenes. <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw">GitHub</a> (az ottani forráskód a korábbi 1.0.0-rc1 verzió) · <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw/blob/main/LICENSE.md">Licenc</a></p>
   </div>
 </section>
 
@@ -149,8 +260,8 @@ import { Flasher, parseIntelHex } from './flasher.js';
 
 // Buy Me a Coffee: put the full page address here (https://buymeacoffee.com/...). While it is empty, the section stays hidden.
 const SUPPORT_URL = '';
-// Firmware shipped with this page. Update together with fw/bms_custom.hex (FW_VERSION in src/console.h).
-const FW_VERSION = '1.0.0-rc1', FW_DATE = '2026-12-25';
+// Firmware shipped with this page. Update together with fw/*.hex (FW_VERSION in src/features.h).
+const FW_VERSION = '1.1.0-rc1', FW_DATE = '2026-12-28';
 
 const T = {
   hu: {
@@ -167,15 +278,14 @@ const T = {
     typeconfirm: 'Írd be: <code>TORLES</code>',
     unlock: 'Gyári FW törlése',
     s4title: 'Firmware felírása',
-    builtin: `bms_custom ${FW_VERSION} (${FW_DATE})`,
-    previous: 'Előző kiadás (2026-12-22)',
-    fwnote: 'A BMS-logika a debug változatban a szerző pakkján futott. <b>Pontosan ez a build és az automatikus alvás panelen még nincs igazolva.</b> A felírás megszakítja a folyamatban lévő balanszolást. Felírás után nézd meg a cellafeszültségeket és a hibakódot (<code>E 0</code>), mielőtt töltesz vagy terhelsz. <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw/blob/main/STATUS.md">Állapot</a>',
+    builtin: `bms_custom_lite ${FW_VERSION} (${FW_DATE})`,
+    fwnote: '<b>Pontosan ez a build panelen még nem futott</b>, csak a közös logikája a szerző pakkjain, a fejlesztői változatban. Az oldal a csatlakozás után magától a chiphez illő fájlt választja. 13S3P Samsung 50E pakkhoz való. Felírás után nézd meg a hibakódot (hosszú érintés, <code>E 0</code>), mielőtt töltesz vagy terhelsz. Használat és hibakódok: <a href="#docs">lent</a>.',
     supporttitle: 'Támogatás', supportbody: 'Ha a firmware segített újra használni az akkudat, egy kávéval támogathatod a fejlesztést. Nem kötelező, a firmware ingyenes marad.',
     ownfile: 'Saját .hex fájl',
     flash: 'Felírás és ellenőrzés',
     logtitle: 'Napló',
     after: 'Siker után húzd ki az ST-Linket, vedd le a vezetékeket, és csak ezután dugd vissza az UART-adaptert.',
-    footer: 'Nem hivatalos hobbiprojekt, garancia nélkül. Ezzel az oldallal a frissítés STM32L43x-es panelon igazolt; az STM32F07x-es ág ezen az oldalon (parancssorból igen) és a gyári FW törlése (mindkét MCU) még nincs panelon kipróbálva — első felíráshoz a parancssoros út a biztos. Forrás: <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw">GitHub</a>. ST-Link USB-kód: webstlink (MIT, Devan Lai / pystlink).',
+    footer: 'Nem hivatalos hobbiprojekt, garancia nélkül. Az oldal mostani változata és a gyári FW törlése panelen még nincs kipróbálva. Forrás: <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw">GitHub</a>. ST-Link USB-kód: webstlink (MIT, Devan Lai / pystlink).',
     rdpRequired: 'Előbb a 3. lépés: a gyári FW törlése.',
     phase_erase: 'Törlés…', phase_write: 'Írás…', phase_verify: 'Ellenőrzés…',
     done: 'Kész! Az új firmware elindult.',
@@ -194,15 +304,14 @@ const T = {
     typeconfirm: 'Type: <code>ERASE</code>',
     unlock: 'Erase factory FW',
     s4title: 'Flash the firmware',
-    builtin: `bms_custom ${FW_VERSION} (${FW_DATE})`,
-    previous: 'Previous release (2026-12-22)',
-    fwnote: 'The BMS logic ran on the author\'s pack in the debug build. <b>This exact build and automatic sleep are not yet verified on a board.</b> Flashing interrupts any balancing in progress. After flashing, check the cell voltages and the error code (<code>E 0</code>) before charging or loading the pack. <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw/blob/main/TEST_PLAN.md">Test status</a>',
+    builtin: `bms_custom_lite ${FW_VERSION} (${FW_DATE})`,
+    fwnote: '<b>This exact build has not run on a board yet</b>, only its shared logic did, on the author\'s packs in the development version. After connecting, the page picks the file that matches the chip. For a 13S3P Samsung 50E pack. After flashing, check the error code (long touch, <code>E 0</code>) before charging or loading the pack. Usage and error codes: <a href="#docs">below</a>.',
     supporttitle: 'Support', supportbody: 'If this firmware brought your battery back to life, you can support the work with a coffee. Entirely optional, the firmware stays free.',
     ownfile: 'Your own .hex file',
     flash: 'Flash and verify',
     logtitle: 'Log',
     after: 'After success unplug the ST-Link, remove the wires, and only then plug the UART adapter back in.',
-    footer: 'Unofficial hobby project, no warranty. Updating with this page is verified on an STM32L43x board; the STM32F07x path of this page (proven from the command line) and the factory FW erase (both MCUs) are not yet tested on a board — for the first flash the command-line way is the proven one. Source: <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw">GitHub</a>. ST-Link USB code: webstlink (MIT, Devan Lai / pystlink).',
+    footer: 'Unofficial hobby project, no warranty. The current version of this page and the factory FW erase have not been tried on a board yet. Source: <a href="https://github.com/adamszumut/rp-13s-35a-007-custom-fw">GitHub</a>. ST-Link USB code: webstlink (MIT, Devan Lai / pystlink).',
     rdpRequired: 'Do step 3 first: erase the factory FW.',
     phase_erase: 'Erasing…', phase_write: 'Writing…', phase_verify: 'Verifying…',
     done: 'Done! The new firmware is running.',
@@ -235,21 +344,23 @@ function progress(phase, frac) {
 }
 
 const fl = new Flasher(log, progress);
-let state = { connected: false, rdp: null };
+let state = { connected: false, rdp: null, devId: 0 };
 
 if (!Flasher.supported()) { $('nousb').classList.remove('hidden'); $('btn-connect').disabled = true; }
 
-// firmware images served with the page
-const images = { builtin: null, previous: null };
-const files = { builtin: 'bms_custom.hex', previous: 'bms_custom_20261222.hex' };
-for (const key of Object.keys(files)) {
-  fetch('fw/' + files[key], { cache: 'no-cache' }).then(r => {
+// firmware images served with the page, one per chip (DEV_ID); they are not interchangeable
+const files = { 0x448: 'bms_custom_lite.hex', 0x435: 'bms_custom_lite_l431.hex' };
+const images = {};
+for (const id of Object.keys(files)) {
+  fetch('fw/' + files[id], { cache: 'no-cache' }).then(r => {
     if (!r.ok) throw new Error(r.status);
     return r.text();
-  }).then(t => {
-    images[key] = parseIntelHex(t);
-    $(key + '-info').textContent = `(${(images[key].data.length / 1024).toFixed(1)} KB)`;
-  }).catch(e => { $(key + '-info').textContent = '(n/a)'; log(files[key] + ': ' + e, 'warn'); });
+  }).then(t => { images[id] = parseIntelHex(t); showImage(); })
+    .catch(e => log(files[id] + ': ' + e, 'warn'));
+}
+function showImage() {
+  const img = images[state.devId];
+  $('builtin-info').textContent = img ? `${files[state.devId]} (${(img.data.length / 1024).toFixed(1)} KB)` : '';
 }
 
 // support section: only with a filled-in https address
@@ -288,6 +399,8 @@ $('btn-connect').onclick = () => busy($('btn-connect'), async () => {
   const inf = await fl.info();
   state.connected = true;
   state.rdp = inf.rdp;
+  state.devId = inf.devId === inf.expected ? inf.devId : 0;
+  showImage();
   const rdpTxt = ['0 (free)', '1 (read-protected)', '?', '2 (LOCKED FOREVER)'][inf.rdp];
   $('devinfo').textContent = `${inf.family}, IDCODE ${inf.idcode.toString(16)}, RDP ${rdpTxt}${inf.flashKb ? ', ' + inf.flashKb + ' KB' : ''}`;
   log(`MCU ${inf.family}, IDCODE=0x${inf.idcode.toString(16)} (DEV_ID 0x${inf.devId.toString(16)}), RDP level ${rdpTxt}`, inf.devId === inf.expected ? 'ok' : 'warn');
@@ -316,11 +429,12 @@ $('btn-flash').onclick = () => busy($('btn-flash'), async () => {
     img = parseIntelHex(await f.text());
     log(`${f.name}: ${img.data.length} bytes at 0x${img.start.toString(16)}`);
   } else {
-    img = images[src];
-    if (!img) throw new Error(files[src] + ' not available');
-    log(`${files[src]}: ${img.data.length} bytes at 0x${img.start.toString(16)}`);
+    img = images[state.devId];
+    if (!img) throw new Error('No firmware file for this chip');
+    log(`${files[state.devId]}: ${img.data.length} bytes at 0x${img.start.toString(16)}`);
   }
   await fl.connectUnderReset();
+  fl.checkImage(img.start, img.data);
   await fl.program(img.start, img.data);
   await fl.resetRun();
   await fl.disconnect();

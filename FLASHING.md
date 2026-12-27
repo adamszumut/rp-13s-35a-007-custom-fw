@@ -16,7 +16,7 @@ Hungarian original: [FLASHELES.md](FLASHELES.md). Full firmware documentation: [
 |---|---|
 | ST-Link V2 (genuine or clone) | SWD |
 | STM32CubeProgrammer (CLI: `STM32_Programmer_CLI`) | standalone or as part of STM32CubeCLT |
-| The firmware | `bms_custom.hex` from the GitHub Releases page, or build it yourself (`make`, STM32CubeCLT / arm-none-eabi-gcc) |
+| The firmware | by `Device ID`: `0x448` → [bms_custom_lite.hex](docs/fw/bms_custom_lite.hex), `0x435` → [bms_custom_lite_l431.hex](docs/fw/bms_custom_lite_l431.hex); not interchangeable |
 | **3.3 V** USB–UART adapter (optional) | for the console (§5) |
 
 ## 2. Board connectors
@@ -90,7 +90,7 @@ What it does:
 
 | Path | Status |
 |---|---|
-| Update, STM32L43x | **verified** on the pack's board (2026-12-23) |
+| Update, STM32L43x | an earlier version of the page worked on a board (2026-12-23); the current one is not yet tested |
 | Update, STM32F07x | implemented, not yet tested on a board (the command-line way is proven, 2026-12-25) |
 | Factory FW erase, both MCUs | implemented, not yet tested on a board — for the first flash §3 is the proven way for now |
 
@@ -116,13 +116,13 @@ Troubleshooting:
    ```
 4. Write and verify:
    ```
-   STM32_Programmer_CLI -c port=SWD mode=UR -w bms_custom.hex -v -rst
+   STM32_Programmer_CLI -c port=SWD mode=UR -w <file>.hex -v -rst
    ```
 
 ## 4. Updating (bms_custom already installed)
 Only step 4 is needed:
 ```
-STM32_Programmer_CLI -c port=SWD mode=UR -w bms_custom.hex -v -rst
+STM32_Programmer_CLI -c port=SWD mode=UR -w <file>.hex -v -rst
 ```
 If you get `Unable to get core ID`, check the wiring and try again.
 

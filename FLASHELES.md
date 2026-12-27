@@ -14,7 +14,7 @@
 |---|---|
 | ST-Link V2 (eredeti vagy klón) | SWD |
 | STM32CubeProgrammer (CLI: `STM32_Programmer_CLI`) | önállóan vagy az STM32CubeCLT része |
-| A firmware | `bms_custom.hex` a GitHub Release-ből, vagy saját fordítás (`make`, STM32CubeCLT / arm-none-eabi-gcc) |
+| A firmware | `Device ID` szerint: `0x448` → [bms_custom_lite.hex](docs/fw/bms_custom_lite.hex), `0x435` → [bms_custom_lite_l431.hex](docs/fw/bms_custom_lite_l431.hex); nem cserélhetők |
 | USB–UART adapter, **3,3 V-os** (opcionális) | a konzolhoz (§5) |
 
 ## 2. A panel csatlakozói
@@ -86,7 +86,7 @@ Mit csinál:
 
 | Ág | Állapot |
 |---|---|
-| Frissítés, STM32L43x | **igazolva** a pakk paneljén (2026-12-23) |
+| Frissítés, STM32L43x | az oldal korábbi változata panelen működött (2026-12-23), a mostani még nincs kipróbálva |
 | Frissítés, STM32F07x | megírva, panelon még nem próbálva (parancssorból igazolt, 2026-12-25) |
 | Gyári FW törlése, mindkét MCU | megírva, panelon még nem próbálva — első felíráshoz egyelőre a §3 a biztos út |
 
@@ -112,13 +112,13 @@ Hibakeresés:
    ```
 4. Felírás és ellenőrzés:
    ```
-   STM32_Programmer_CLI -c port=SWD mode=UR -w bms_custom.hex -v -rst
+   STM32_Programmer_CLI -c port=SWD mode=UR -w <file>.hex -v -rst
    ```
 
 ## 4. Frissítés (már a bms_custom fut rajta)
 Csak a 4. lépés kell:
 ```
-STM32_Programmer_CLI -c port=SWD mode=UR -w bms_custom.hex -v -rst
+STM32_Programmer_CLI -c port=SWD mode=UR -w <file>.hex -v -rst
 ```
 Ha `Unable to get core ID` hibát kapsz, ellenőrizd a vezetékeket, és próbáld újra.
 
