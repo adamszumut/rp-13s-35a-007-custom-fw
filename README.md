@@ -13,7 +13,8 @@ standalone BMS. Bare-metal C, no HAL, ~29 KB.
 **not tested** on it.
 
 > **Published firmware (2026-12-28): `bms_custom_lite` 1.1.0-rc1**, a limited variant: discharging, charging, balancing, protection, display, sleep.
-> It has not run on a board yet. Usage and error codes are on the [web flasher page](https://adamszumut.github.io/rp-13s-35a-007-custom-fw/#docs).
+> Both files are ready: the `0x448` one has been tested on a board (2026-12-30); the `0x435` one is built from the same source, and on that chip the
+> development version has run so far. Usage and error codes are on the [web flasher page](https://adamszumut.github.io/rp-13s-35a-007-custom-fw/#docs).
 > **The file must match the `Device ID`:** `0x448` → [bms_custom_lite.hex](docs/fw/bms_custom_lite.hex), `0x435` →
 > [bms_custom_lite_l431.hex](docs/fw/bms_custom_lite_l431.hex). The wrong one does not run.
 > The source and the other documents here describe the earlier full version, 1.0.0-rc1, which is for `0x448` only.
@@ -115,7 +116,8 @@ CAN-kézfogása nélkül nem engedi a kisütést; ez a FW lecseréli, és önál
 kezeli az akkut. Bare-metal C, HAL nélkül, ~29 KB.
 
 > **Közzétett firmware (2026-12-28): `bms_custom_lite` 1.1.0-rc1**, korlátozott változat: kisütés, töltés, balanszolás, védelem, kijelző, alvás.
-> Panelen még nem futott. Használat és hibakódok a [webes felíró oldalán](https://adamszumut.github.io/rp-13s-35a-007-custom-fw/#docs).
+> Mindkét fájl kész: a `0x448`-as panelen kipróbálva (2026-12-30); a `0x435`-ös ugyanabból a forrásból készült, ezen a chipen eddig a fejlesztői
+> változat futott. Használat és hibakódok a [webes felíró oldalán](https://adamszumut.github.io/rp-13s-35a-007-custom-fw/#docs).
 > **A fájl a `Device ID`-hez illő legyen:** `0x448` → [bms_custom_lite.hex](docs/fw/bms_custom_lite.hex), `0x435` →
 > [bms_custom_lite_l431.hex](docs/fw/bms_custom_lite_l431.hex). A rossz fájl nem indul el.
 > A forráskód és a többi dokumentum itt a korábbi teljes változatot, az 1.0.0-rc1-et írja le, amely csak `0x448`-ra való.
